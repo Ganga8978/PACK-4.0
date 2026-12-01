@@ -1,0 +1,24 @@
+# Android build output
+**/out/
+**/build/
+**/.gradle/
+**/local.properties
+*.apk
+*.aab
+*.apks
+
+# Signing material and credentials — never commit
+**/*.jks
+**/*.keystore
+**/signing.properties
+**/*.pem
+**/*.p12
+**/*.pfx
+**/secrets.properties
+.env
+.env.*
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
