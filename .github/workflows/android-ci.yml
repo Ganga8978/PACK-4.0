@@ -39,9 +39,32 @@ jobs:
           test -f build.sh
           test -f tools/test.sh
           test -d src
+          test -f vendor/wireguard/classes.jar
+          test -f vendor/zxing/core-3.5.3.jar
 
       - name: Compile application
         run: bash build.sh compile
 
       - name: Run logic tests
         run: bash tools/test.sh
+
+      - name: Create throwaway CI signing key
+        shell: bash
+        run: |
+          PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -keystore key.jks -storepass "$PASS" -keypass "$PASS" -alias pack-ci -dname "CN=PACK CI,O=PACK,C=IN" -keyalg RSA -keysize 2048 -validity 2
+          echo "PACK_KEY_PASS=$PASS" >> "$GITHUB_ENV"
+
+      - name: Build and verify CI APK
+        run: |
+          mkdir -p dist
+          PACK_OUT="$GITHUB_WORKSPACE/dist" bash -c 'PACK_KEY_PASS="$PACK_KEY_PASS" bash build.sh build 4.0.0-ci'
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify dist/Pack-4.0.0-ci.apk
+
+      - name: Upload CI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PACK-4.0.0-CI-APK
+          path: dist/Pack-4.0.0-ci.apk
+          if-no-files-found: error
+          retention-days: 14
