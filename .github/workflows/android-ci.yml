@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, development]
     paths:
+      - 'source/Pack-4.0-source-hardened.zip'
+      - '.github/workflows/android-ci.yml'
       - 'src/**'
       - 'res/**'
       - 'vendor/**'
@@ -13,6 +15,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'source/Pack-4.0-source-hardened.zip'
       - 'src/**'
       - 'res/**'
       - 'vendor/**'
@@ -47,7 +50,14 @@ jobs:
           echo "ANDROID_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
           ln -s "$ANDROID_HOME" "$HOME/sdk"
 
+      - name: Extract hardened source archive
+        run: |
+          test -f source/Pack-4.0-source-hardened.zip
+          mkdir -p app-src
+          unzip -q source/Pack-4.0-source-hardened.zip -d app-src
+
       - name: Verify source tree exists
+        working-directory: app-src
         run: |
           test -f AndroidManifest.xml
           test -f build.sh
@@ -57,12 +67,15 @@ jobs:
           test -f vendor/zxing/core-3.5.3.jar
 
       - name: Compile application
+        working-directory: app-src
         run: bash build.sh compile
 
       - name: Run logic tests
+        working-directory: app-src
         run: bash tools/test.sh
 
       - name: Create throwaway CI signing key
+        working-directory: app-src
         shell: bash
         run: |
           PASS="$(openssl rand -hex 24)"
@@ -70,10 +83,11 @@ jobs:
           echo "PACK_KEY_PASS=$PASS" >> "$GITHUB_ENV"
 
       - name: Build and verify CI APK
+        working-directory: app-src
         run: |
-          mkdir -p dist
+          mkdir -p "$GITHUB_WORKSPACE/dist"
           PACK_OUT="$GITHUB_WORKSPACE/dist" bash -c 'PACK_KEY_PASS="$PACK_KEY_PASS" bash build.sh build 4.0.0-ci'
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify dist/Pack-4.0.0-ci.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$GITHUB_WORKSPACE/dist/Pack-4.0.0-ci.apk"
 
       - name: Upload CI APK
         uses: actions/upload-artifact@v4
