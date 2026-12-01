@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, development]
     paths:
-      - 'source/Pack-4.0-source-hardened.zip'
+      - 'Pack-4.0-source-hardened.zip'
       - 'src/**'
       - 'res/**'
       - 'vendor/**'
@@ -14,7 +14,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'source/Pack-4.0-source-hardened.zip'
+      - 'Pack-4.0-source-hardened.zip'
       - 'src/**'
       - 'res/**'
       - 'vendor/**'
@@ -51,9 +51,9 @@ jobs:
 
       - name: Extract hardened source archive
         run: |
-          test -f source/Pack-4.0-source-hardened.zip
+          test -f Pack-4.0-source-hardened.zip
           mkdir -p app-src
-          unzip -q source/Pack-4.0-source-hardened.zip -d app-src
+          unzip -q Pack-4.0-source-hardened.zip -d app-src
 
       - name: Verify source tree exists
         working-directory: app-src
